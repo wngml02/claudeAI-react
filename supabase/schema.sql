@@ -41,6 +41,14 @@ alter table checklist_items    enable row level security;
 alter table inspections        enable row level security;
 alter table inspection_results enable row level security;
 
+-- 서버 키(service_role)에 테이블 접근 권한 부여
+-- 최근 Supabase 프로젝트는 SQL로 만든 테이블에 권한을 자동으로 주지 않아
+-- "permission denied for table ..." 에러가 납니다. anon(공개 키)에는 주지 않습니다.
+grant usage on schema public to service_role;
+grant select, insert, update, delete
+  on checklist_items, inspections, inspection_results
+  to service_role;
+
 -- 예시 점검 항목 (테이블이 비어 있을 때만 넣음)
 insert into checklist_items (category, title, sort_order)
 select * from (values
